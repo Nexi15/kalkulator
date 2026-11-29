@@ -38,6 +38,34 @@
  --g1:rgba(132,204,22,.13);--g2:rgba(71,85,105,.18);--plan-bg:rgba(163,230,53,.09);--plan-bd:rgba(163,230,53,.24);--go-bd:rgba(163,230,53,.42);
  color-scheme:dark
 }
+:root[data-skin="syndicate"]{
+ --bg:#0a0712;--card:rgba(168,85,247,.055);--card2:rgba(168,85,247,.16);--field:rgba(255,255,255,.055);
+ --tx:#f5f3ff;--mu:#a89ec4;--bd:rgba(168,85,247,.20);--bd2:rgba(255,255,255,.05);
+ --ac:#a855f7;--acx:#faf5ff;--hi:#d8b4fe;--ok:#34d399;--bad:#fb7185;--hov:rgba(168,85,247,.12);
+ --g1:rgba(168,85,247,.18);--g2:rgba(236,72,153,.11);--plan-bg:rgba(168,85,247,.10);--plan-bd:rgba(168,85,247,.28);--go-bd:rgba(216,180,254,.42);
+ color-scheme:dark
+}
+:root[data-skin="toxic"]{
+ --bg:#060c09;--card:rgba(16,185,129,.05);--card2:rgba(16,185,129,.16);--field:rgba(255,255,255,.055);
+ --tx:#ecfdf5;--mu:#8eb0a1;--bd:rgba(16,185,129,.18);--bd2:rgba(255,255,255,.05);
+ --ac:#10b981;--acx:#031810;--hi:#6ee7b7;--ok:#a3e635;--bad:#f87171;--hov:rgba(16,185,129,.11);
+ --g1:rgba(16,185,129,.16);--g2:rgba(132,204,22,.10);--plan-bg:rgba(16,185,129,.10);--plan-bd:rgba(16,185,129,.26);--go-bd:rgba(110,231,183,.42);
+ color-scheme:dark
+}
+:root[data-skin="outrun"]{
+ --bg:#0d0714;--card:rgba(251,146,60,.055);--card2:rgba(244,114,182,.15);--field:rgba(255,255,255,.06);
+ --tx:#fff7ed;--mu:#c4a6b5;--bd:rgba(251,146,60,.20);--bd2:rgba(255,255,255,.05);
+ --ac:#fb923c;--acx:#1f0d02;--hi:#f472b6;--ok:#34d399;--bad:#fb7185;--hov:rgba(251,146,60,.12);
+ --g1:rgba(251,146,60,.16);--g2:rgba(236,72,153,.16);--plan-bg:rgba(251,146,60,.10);--plan-bd:rgba(251,146,60,.28);--go-bd:rgba(244,114,182,.42);
+ color-scheme:dark
+}
+:root[data-skin="frost"]{
+ --bg:#070b10;--card:rgba(125,211,252,.05);--card2:rgba(125,211,252,.15);--field:rgba(255,255,255,.06);
+ --tx:#f0f9ff;--mu:#94a9bc;--bd:rgba(125,211,252,.18);--bd2:rgba(255,255,255,.05);
+ --ac:#7dd3fc;--acx:#051520;--hi:#bae6fd;--ok:#34d399;--bad:#f87171;--hov:rgba(125,211,252,.11);
+ --g1:rgba(125,211,252,.15);--g2:rgba(148,163,184,.14);--plan-bg:rgba(125,211,252,.09);--plan-bd:rgba(125,211,252,.26);--go-bd:rgba(186,230,253,.42);
+ color-scheme:dark
+}
 :root[data-skin="light"]{
  --bg:#f3f4f7;--card:#fff;--card2:#eef0f4;--field:#f1f2f6;
  --tx:#111827;--mu:#6b7280;--bd:rgba(17,24,39,.10);--bd2:rgba(17,24,39,.06);
@@ -58,15 +86,21 @@ nav button{padding:9px 18px;border:0;border-radius:10px;background:transparent;c
 nav button:hover{color:var(--tx)}
 nav button.on{background:var(--ac);color:var(--acx)}
 .hdr-act{order:3;display:flex;align-items:center;gap:8px;flex-wrap:wrap}
-.skin-bar{display:inline-flex;align-items:center;gap:4px;padding:4px;background:var(--card);border:1px solid var(--bd);border-radius:999px}
-.sw{width:22px;height:22px;border-radius:999px;border:2px solid transparent;cursor:pointer;padding:0;position:relative;transition:transform .12s,border-color .12s}
-.sw:hover{transform:scale(1.08)}
+.skin-bar{display:inline-flex;align-items:center;gap:4px;padding:4px 6px;background:var(--card);border:1px solid var(--bd);border-radius:999px;flex-wrap:wrap}
+.sw{width:20px;height:20px;border-radius:999px;border:2px solid transparent;cursor:pointer;padding:0;position:relative;transition:transform .12s,border-color .12s}
+.sw:hover{transform:scale(1.1)}
 .sw.on{border-color:var(--tx);box-shadow:0 0 0 2px var(--bg) inset}
 .sw[data-s="gold"]{background:#fbbf24}
 .sw[data-s="cartel"]{background:#e11d48}
 .sw[data-s="cyber"]{background:#22d3ee}
 .sw[data-s="tactical"]{background:#a3e635}
+.sw[data-s="syndicate"]{background:#a855f7}
+.sw[data-s="toxic"]{background:#10b981}
+.sw[data-s="outrun"]{background:#fb923c}
+.sw[data-s="frost"]{background:#7dd3fc}
 .sw[data-s="light"]{background:#f8fafc;border-color:rgba(148,163,184,.6)}
+.rnd-sw{border:1px solid var(--bd);background:var(--field);color:var(--tx);font-size:12px;line-height:1;padding:3px 7px;border-radius:999px;cursor:pointer}
+.rnd-sw:hover{background:var(--hov)}
 .chip{display:inline-flex;align-items:center;padding:9px 14px;border:1px solid var(--bd);border-radius:999px;background:var(--card);color:var(--tx);font:500 13px/1 var(--body);cursor:pointer}
 .chip:hover{background:var(--hov)}
 .dot{width:8px;height:8px;border-radius:50%;background:var(--mu);display:inline-block;margin-right:9px;font-style:normal}
@@ -156,7 +190,12 @@ ul.log li:last-child{border-bottom:0}
   <button class="sw" data-s="cartel" title="Kartel / Mafia" onclick="setSkin('cartel')"></button>
   <button class="sw" data-s="cyber" title="Neon / Cyber" onclick="setSkin('cyber')"></button>
   <button class="sw" data-s="tactical" title="Tactical / Wojskowy" onclick="setSkin('tactical')"></button>
+  <button class="sw" data-s="syndicate" title="Fiolet / Syndykat" onclick="setSkin('syndicate')"></button>
+  <button class="sw" data-s="toxic" title="Toksyczny / Hazard" onclick="setSkin('toxic')"></button>
+  <button class="sw" data-s="outrun" title="Zachód słońca / Outrun" onclick="setSkin('outrun')"></button>
+  <button class="sw" data-s="frost" title="Mroźny / Stal" onclick="setSkin('frost')"></button>
   <button class="sw" data-s="light" title="Jasny dzień" onclick="setSkin('light')"></button>
+  <button class="rnd-sw" title="Losowy styl" onclick="randomSkin()">🎲</button>
  </div>
  <button id="chip" class="chip" onclick="goCrew()"></button>
 </div></div></header>
@@ -191,13 +230,18 @@ function build(){var rec=[],names={};
  return {v:SV,mats:mats,recipes:rec}}
 
 function ls(k,v){try{if(v===undefined)return localStorage.getItem(k)||'';if(v===null)localStorage.removeItem(k);else localStorage.setItem(k,v)}catch(e){}return ''}
-var SKINS=['gold','cartel','cyber','tactical','light'];
+var SKINS=['gold','cartel','cyber','tactical','syndicate','toxic','outrun','frost','light'];
 function setSkin(s){
  if(SKINS.indexOf(s)===-1)s='gold';
  if(s==='gold')document.documentElement.removeAttribute('data-skin');
  else document.documentElement.setAttribute('data-skin',s);
  ls('craftskin',s);
  document.querySelectorAll('.sw').forEach(function(b){b.classList.toggle('on',b.getAttribute('data-s')===s)});
+}
+function randomSkin(){
+ var curS=ls('craftskin')||'gold';
+ var pool=SKINS.filter(function(x){return x!==curS});
+ setSkin(pool[Math.floor(Math.random()*pool.length)]);
 }
 function initSkin(){setSkin(ls('craftskin')||'gold')}
 
