@@ -38,6 +38,11 @@ h3 .mu{font:500 13px/1 var(--body)}
 .card>b{font:700 17px/1.2 var(--disp);display:block;margin-bottom:4px}
 .card.go{border-color:rgba(251,191,36,.38)}
 .card.hint,#tot .card{border-color:var(--ac)}
+.card.bn{border-color:rgba(248,113,113,.45);background:linear-gradient(135deg,rgba(248,113,113,.09),var(--card))}
+.bn-head{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:baseline;gap:8px 14px;margin-bottom:6px}
+.bn-name{font:800 19px/1.2 var(--disp);color:var(--bad)}
+.bn-list{display:flex;flex-wrap:wrap;gap:6px 8px;margin-top:10px}
+.bn-tag{background:var(--field);border:1px solid var(--bd);border-radius:10px;padding:5px 10px;font-size:13px}
 #v0{display:grid;grid-template-columns:repeat(auto-fit,minmax(340px,1fr));gap:16px;align-items:start}
 #v0 .card{margin:0}
 #v0>.top2,#v0>.note,#tot{grid-column:1/-1}.top2:empty{display:none}.top2{display:grid;gap:12px}#tot:empty{display:none}
@@ -54,8 +59,13 @@ h3 .mu{font:500 13px/1 var(--body)}
 .big.ok{color:var(--hi)}.big.bad{color:var(--bad)}
 .mu{color:var(--mu);font-size:14px}
 .ok{color:var(--ok)}.bad{color:var(--bad)}
-.plan:not(:empty){background:rgba(251,191,36,.08);border-radius:14px;padding:12px 14px;margin-top:14px;font-size:14.5px}
+.plan:not(:empty){background:rgba(251,191,36,.08);border:1px solid rgba(251,191,36,.18);border-radius:14px;padding:12px 14px;margin-top:14px;font-size:14px}
 .plan2{margin-top:8px;font-size:14.5px}
+.take-box{margin-top:10px;padding-top:10px;border-top:1px dashed var(--bd)}
+.take-title{font-weight:700;font-size:13.5px;margin-bottom:6px;color:var(--hi)}
+.take-grid{display:flex;flex-wrap:wrap;gap:6px}
+.take-item{background:var(--field);border:1px solid var(--bd);border-radius:9px;padding:4px 9px;font-size:13px}
+.take-item.short{border-color:rgba(248,113,113,.5);color:var(--bad);background:rgba(248,113,113,.08)}
 .mini-ing{margin-top:12px;font-size:13px;color:var(--mu);display:flex;flex-wrap:wrap;gap:6px 8px}
 .mini-ing span{background:var(--field);padding:4px 9px;border-radius:8px;line-height:1.35}
 .mini-ing span.lim-i{color:var(--hi);font-weight:600}
@@ -164,6 +174,23 @@ function resolve(name,n,st,req,pt,d){
  if(n>0)add(req,name,n);
 }
 
+/* Pełne zapotrzebowanie na surowce/peso dla N sztuk (bez odejmowania z magazynu) */
+function totalRawAndParts(name,n){
+ var raw={},pt={};
+ function walk(nm,mult,d){
+  if(mult<=0)return;
+  var r=find(nm);
+  if(valid(r)&&d<12){
+   if(r.t=='p')add(pt,nm,mult);
+   r.i.forEach(function(g){var q=+g.q||0;if(q>0&&g.n.trim())walk(g.n,mult*q,d+1)});
+  }else{
+   add(raw,nm,mult);
+  }
+ }
+ walk(name,n,0);
+ return {raw:raw,pt:pt};
+}
+
 function rawNeeds(name){
  var raw={};
  function walk(nm,mult,d){
@@ -199,10 +226,64 @@ function f(n){return Number(n).toLocaleString('pl-PL')}
 function price(){var r=S.recipes.find(function(x){return x.b&&valid(x)});return r?(+r.i[0].q||0):0}
 function catOf(n){var k=key(n);if(k==key(PESO))return 0;return 1}
 
+/* Wąskie gardło: liczy dla każdego surowca z receptur broni, ile daje max sztuk i ile broni ogranicza */
+function findBottlenecks(){
+ var weapons=S.recipes.filter(function(r){return r.t!='p'&&valid(r)});
+ if(!weapons.length)return [];
+ var stats={};
+ weapons.forEach(function(w){
+  var needs=rawNeeds(w.n);
+  var wMax=maxN(w.n);
+  needs.forEach(function(o){
+   var k=key(o.n);
+   var hv=have(o.n);
+   var canForWeapon=Math.floor(hv/o.c);
+   if(!stats[k]){
+    stats[k]={name:o.n,have:hv,minCan:canForWeapon,blocksCount:0,weapons:[]};
+   }
+   if(canForWeapon<stats[k].minCan)stats[k].minCan=canForWeapon;
+   if(canForWeapon<=wMax){
+    stats[k].blocksCount++;
+    stats[k].weapons.push(w.n);
+   }
+  });
+ });
+ var arr=Object.values(stats);
+ arr.sort(function(a,b){
+  if(b.blocksCount!==a.blocksCount)return b.blocksCount-a.blocksCount;
+  if(a.minCan!==b.minCan)return a.minCan-b.minCan;
+  return a.name.localeCompare(b.name,'pl');
+ });
+ return arr.filter(function(x){return x.blocksCount>0});
+}
+
+function bottleneckHtml(){
+ var bns=findBottlenecks();
+ if(!bns.length){
+  return '<div class="card go"><b>Brak wąskiego gardła</b><div class="mu">Wszystkie surowce mają zapas bez blokowania dostępnych broni.</div></div>';
+ }
+ var top=bns[0];
+ var rest=bns.slice(1,4);
+ var restHtml=rest.map(function(x){
+  return '<span class="bn-tag"><b>'+esc(x.name)+'</b>: max '+f(x.minCan)+' szt. (mam '+f(x.have)+')</span>';
+ }).join('');
+ return '<div class="card bn"><div class="bn-head"><div><span class="mu">Wąskie gardło ekipy</span><div class="bn-name">'+esc(top.name)+'</div></div>'+
+  '<div class="mu">Mam: <b>'+f(top.have)+'</b> · Limit: <b>'+f(top.minCan)+'</b> szt. · Blokuje: <b>'+top.blocksCount+'</b> broni</div></div>'+
+  '<div class="mu">Hamuje: '+top.weapons.map(esc).join(', ')+'</div>'+
+  (restHtml?'<div class="bn-list">'+restHtml+'</div>':'')+'</div>';
+}
+
 function planData(){
- var st=stockMap(),rq={},pt={},n=0;
- S.recipes.forEach(function(r){if(r.t!='p'&&(+r.w||0)>0&&valid(r)){n++;resolve(r.n,r.w,st,rq,pt,0)}});
- return {n:n,st:st,rq:rq,pt:pt}}
+ var st=stockMap(),rq={},pt={},take={},n=0;
+ S.recipes.forEach(function(r){
+  if(r.t!='p'&&(+r.w||0)>0&&valid(r)){
+   n++;
+   var tot=totalRawAndParts(r.n,r.w);
+   Object.values(tot.raw).forEach(function(o){add(take,o.n,o.c)});
+   resolve(r.n,r.w,st,rq,pt,0);
+  }
+ });
+ return {n:n,st:st,rq:rq,pt:pt,take:take}}
 
 function consumePlan(){
  var p=planData();
@@ -216,14 +297,32 @@ function consumePlan(){
  S.recipes.forEach(function(r){if(r.t!='p')r.w=0});
  save();sum()}
 
-function planHtml(pt,rq,canConsume){
+function takeListHtml(takeMap){
+ var items=Object.values(takeMap);
+ if(!items.length)return '';
+ items.sort(function(a,b){
+  if(key(a.n)==key(PESO))return -1;
+  if(key(b.n)==key(PESO))return 1;
+  return b.c-a.c;
+ });
+ var html=items.map(function(o){
+  var hv=have(o.n);
+  var short=hv<o.c;
+  var diff=short?' (brak '+f(o.c-hv)+')':'';
+  return '<span class="take-item'+(short?' short':'')+'">'+esc(o.n)+': <b>'+f(o.c)+'</b>'+diff+'</span>';
+ }).join('');
+ return '<div class="take-box"><div class="take-title">Zabierz z magazynu:</div><div class="take-grid">'+html+'</div></div>';
+}
+
+function planHtml(pt,rq,takeMap,canConsume){
  var buy=[],mk=[],miss=[];
  Object.values(pt).forEach(function(o){var r=find(o.n);if(r&&r.b)buy.push(esc(o.n)+' ×'+o.c+' ('+f(o.c*(+r.i[0].q||0))+' peso)');else mk.push(esc(o.n)+' ×'+o.c)});
  Object.values(rq).forEach(function(o){miss.push(esc(o.n)+' '+f(o.c))});
  var h='';
- if(mk.length)h+='<div><span class="mu">Do złożenia z surowców:</span> '+mk.join(', ')+'</div>';
+ if(takeMap)h+=takeListHtml(takeMap);
+ if(mk.length)h+='<div style="margin-top:8px"><span class="mu">Do złożenia z surowców:</span> '+mk.join(', ')+'</div>';
  if(buy.length)h+='<div><span class="mu">Do kupienia:</span> '+buy.join(', ')+'</div>';
- if(miss.length)h+='<div class="bad">Brakuje surowców: '+miss.join(', ')+'</div>';
+ if(miss.length)h+='<div class="bad">Brakuje w magazynie: '+miss.join(', ')+'</div>';
  else{h+='<div class="ok">Masz wszystkie surowce i peso, możesz robić.</div>';
   if(canConsume)h+='<div class="row" style="margin-top:10px"><button class="s p" onclick="consumePlan()">Odejmij zużyte surowce z magazynu</button></div>'}
  return h}
@@ -232,6 +331,7 @@ function sum(){
  var h='',any=false,pq=have(PESO),pr=price(),empty=!S.mats.some(function(m){return (+m.q||0)>0}),strip='';
  if(empty)strip+='<div class="card hint"><b>Wspólny magazyn surowców jest pusty</b><div class="mu">Wpisz surowce i peso w zakładce „Magazyn i Ekipa”, aby policzyć dostępne klamki.</div><div class="row"><button class="s p" onclick="tab(1)">Otwórz magazyn</button></div></div>';
  if(pr)strip+='<div class="strip"><div class="tile"><span class="mu">Peso meksykańskie</span><b>'+f(pq)+'</b></div><div class="tile"><span class="mu">Blueprinty do kupienia</span><b>'+Math.floor(pq/pr)+'</b><span class="mu">po '+f(pr)+' peso</span></div></div>';
+ strip+=bottleneckHtml();
  S.recipes.forEach(function(r,ri){
   if(r.t=='p')return;any=true;
   var ok=valid(r),mx=ok?maxN(r.n):0,lim='';
@@ -253,12 +353,13 @@ function want(ri,v,ns){
  var el=document.getElementById('b'+ri);
  if(el){if(!r.w||!valid(r))el.innerHTML='';
   else{var rq={},pt={};resolve(r.n,r.w,stockMap(),rq,pt,0);
-   el.innerHTML='<div class="mu"><b>Plan na '+r.w+' szt.</b></div>'+planHtml(pt,rq,false)}}
+   var tot=totalRawAndParts(r.n,r.w);
+   el.innerHTML='<div class="mu"><b>Plan na '+f(r.w)+' szt.</b></div>'+planHtml(pt,rq,tot.raw,false)}}
  total();if(!ns)save()}
 function total(){var el=document.getElementById('tot');if(!el)return;
  var p=planData();
  if(!p.n){el.innerHTML='';return}
- el.innerHTML='<div class="card"><b>Razem dla wszystkich planowanych broni</b><div class="mu">Wspólne surowce i wspólne peso, nic nie liczy się podwójnie.</div><div class="plan2">'+planHtml(p.pt,p.rq,true)+'</div></div>'}
+ el.innerHTML='<div class="card"><b>Razem dla wszystkich planowanych broni</b><div class="mu">Wspólne surowce i wspólne peso, nic nie liczy się podwójnie.</div><div class="plan2">'+planHtml(p.pt,p.rq,p.take,true)+'</div></div>'}
 
 var fltMode='all';
 function setFlt(m){fltMode=m;document.querySelectorAll('.fbtn').forEach(function(b){b.classList.toggle('on',b.getAttribute('data-f')===m)});applyFlt()}
