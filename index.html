@@ -30,10 +30,9 @@ nav button.on{background:var(--ac);color:var(--acx)}
 .dot{width:8px;height:8px;border-radius:50%;background:var(--mu);display:inline-block;margin-right:9px;font-style:normal}
 .dot.on{background:var(--ok);box-shadow:0 0 0 4px rgba(52,211,153,.18)}.dot.err{background:var(--bad)}
 :focus-visible{outline:2px solid var(--ac);outline-offset:2px}
-h2{font:700 20px/1.2 var(--disp);margin:28px 0 12px;display:flex;align-items:center;gap:14px;letter-spacing:-.01em}
-h2:first-child{margin-top:6px}
+h2{font:700 20px/1.2 var(--disp);margin:34px 0 12px;display:flex;align-items:center;gap:14px;letter-spacing:-.01em}
 h2::after{content:"";flex:1;height:1px;background:var(--bd)}
-h3{font:700 16px/1.2 var(--disp);margin:22px 0 10px;display:flex;align-items:baseline;gap:12px;letter-spacing:-.01em}
+h3{font:700 16px/1.2 var(--disp);margin:24px 0 10px;display:flex;align-items:baseline;gap:12px;letter-spacing:-.01em}
 h3 .mu{font:500 13px/1 var(--body)}
 .card{background:var(--card);border:1px solid var(--bd);border-radius:20px;padding:20px;margin-bottom:14px;box-shadow:var(--sh);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px)}
 .card>b{font:700 17px/1.2 var(--disp);display:block;margin-bottom:4px}
@@ -80,7 +79,7 @@ button.x:hover{background:var(--hov);color:var(--bad)}
 .note{padding:4px 4px 0;font-size:13px}
 .bar input{width:100%;box-sizing:border-box;padding:13px 18px;border-radius:999px}
 #v1 .card.list{display:grid;grid-template-columns:repeat(auto-fill,minmax(370px,1fr));gap:10px 28px;padding:14px 20px}
-#v1 .card.io,#v2 .card,#v2 .rec-wrap{max-width:780px}
+#v1 .card.io,#v1 .rec-wrap{max-width:780px}
 .it{justify-content:space-between;padding:4px 0;border-bottom:1px solid var(--bd2)}
 .it:last-child{border-bottom:0}
 .it .nm{flex:1 1 180px;min-width:170px;background:transparent;border-color:transparent;padding:8px 6px;font-weight:500}
@@ -98,12 +97,11 @@ ul.log li:last-child{border-bottom:0}
 </head>
 <body>
 <header class="top"><div class="tin"><h1>Kalkulator craftingu</h1>
-<nav><button id="t0" onclick="tab(0)">Kalkulator</button><button id="t1" onclick="tab(1)">Magazyn</button><button id="t2" onclick="tab(2)">Ekipa i receptury</button></nav>
-<div class="hdr-act"><button id="tbtn" class="chip" title="Zmień motyw" onclick="toggleTheme()">Motyw</button><button id="chip" class="chip" onclick="tab(2)"></button></div></div></header>
+<nav><button id="t0" onclick="tab(0)">Kalkulator</button><button id="t1" onclick="tab(1)">Magazyn i Ekipa</button></nav>
+<div class="hdr-act"><button id="tbtn" class="chip" title="Zmień motyw" onclick="toggleTheme()">Motyw</button><button id="chip" class="chip" onclick="goCrew()"></button></div></div></header>
 <main>
 <section id="v0"></section>
 <section id="v1" hidden></section>
-<section id="v2" hidden></section>
 <datalist id="dl"></datalist>
 </main>
 <script>
@@ -149,8 +147,9 @@ function have(n){var k=key(n),t=0;S.mats.forEach(m=>{if(key(m.n)==k)t+=+m.q||0})
 function ensure(n){n=String(n).trim();if(!n)return;var pr=find(n);if(pr&&pr.t=='p')return;if(!S.mats.some(m=>key(m.n)==key(n)))S.mats.push({n:n,q:0})}
 function find(n){var k=key(n);return S.recipes.find(r=>key(r.n)==k)}
 function valid(r){return r&&r.i.some(g=>g.n.trim()&&(+g.q||0)>0)}
-function stockMap(){var o={};S.mats.forEach(m=>{var k=key(m.n);if(!isPart(m.n))o[k]=(o[k]||0)+(+m.q||0)});return o}
+function stockMap(){var o={};S.mats.forEach(m=>{var k=key(m.n);if(!isHiddenInStock(m.n))o[k]=(o[k]||0)+(+m.q||0)});return o}
 function isPart(n){var r=find(n);return !!(r&&r.t=='p'&&valid(r))}
+function isHiddenInStock(n){return isPart(n)||key(n)==key(PESO)}
 function add(o,n,c){var k=key(n);if(!o[k])o[k]={n:n.trim(),c:0};o[k].c+=c}
 
 function resolve(name,n,st,req,pt,d){
@@ -192,24 +191,13 @@ function ren(old,nw){nw=nw.trim();if(!nw)return;var k=key(old);
 function dl(){document.getElementById('dl').innerHTML=S.mats.map(m=>'<option value="'+esc(m.n)+'">').join('')}
 
 var cur=0;
-function tab(i){
- cur=i;
- document.getElementById('v0').hidden=i!==0;
- document.getElementById('v1').hidden=i!==1;
- document.getElementById('v2').hidden=i!==2;
- document.getElementById('t0').className=i===0?'on':'';
- document.getElementById('t1').className=i===1?'on':'';
- document.getElementById('t2').className=i===2?'on':'';
+function tab(i){cur=i;document.getElementById('v0').hidden=i!==0;document.getElementById('v1').hidden=i!==1;document.getElementById('t0').className=i===0?'on':'';document.getElementById('t1').className=i===1?'on':'';
  S.mats=S.mats.filter(function(m){return !isPart(m.n)});
- if(i===0)sum();
- else if(i===1)renderStock();
- else renderCrewAndRecipes();
- dl();
-}
+ if(i===0)sum();else renderHub();dl()}
+function goCrew(){tab(1);setTimeout(function(){var el=document.getElementById('crew-sec');if(el)el.scrollIntoView({behavior:'smooth',block:'start'})},30)}
 
 function f(n){return Number(n).toLocaleString('pl-PL')}
 function price(){var r=S.recipes.find(function(x){return x.b&&valid(x)});return r?(+r.i[0].q||0):0}
-function catOf(n){var k=key(n);if(k==key(PESO))return 0;return 1}
 
 function planData(){
  var st=stockMap(),rq={},pt={},n=0;
@@ -219,7 +207,7 @@ function planData(){
 function consumePlan(){
  var p=planData();
  if(!p.n||Object.keys(p.rq).length)return;
- if(!confirm('Odjąć zużyte surowce i peso ze wspólnego magazynu zgodnie z tym planem?'))return;
+ if(!confirm('Odjąć zużyte surowce ze wspólnego magazynu zgodnie z tym planem?'))return;
  var before=stockMap();
  S.mats.forEach(function(m){var k=key(m.n);if(p.st[k]!==undefined)m.q=Math.max(0,p.st[k])});
  save();
@@ -240,10 +228,9 @@ function planHtml(pt,rq,canConsume){
   if(canConsume)h+='<div class="row" style="margin-top:10px"><button class="s p" onclick="consumePlan()">Odejmij zużyte surowce z magazynu</button></div>'}
  return h}
 
-/* ZAKŁADKA 0: TYLKO TO ILE MOŻNA ZROBIĆ KLAM I PLAN */
 function sum(){
  var h='',any=false,pq=have(PESO),pr=price(),empty=!S.mats.some(function(m){return (+m.q||0)>0}),strip='';
- if(empty)strip+='<div class="card hint"><b>Magazyn jest pusty</b><div class="mu">Wpisz surowce i peso w zakładce „Magazyn”, aby policzyć dostępne klamki.</div><div class="row"><button class="s p" onclick="tab(1)">Otwórz magazyn</button></div></div>';
+ if(empty)strip+='<div class="card hint"><b>Wspólny magazyn surowców jest pusty</b><div class="mu">Wpisz surowce w zakładce „Magazyn i Ekipa”, aby policzyć dostępne klamki.</div><div class="row"><button class="s p" onclick="tab(1)">Otwórz magazyn</button></div></div>';
  if(pr)strip+='<div class="strip"><div class="tile"><span class="mu">Peso meksykańskie</span><b>'+f(pq)+'</b></div><div class="tile"><span class="mu">Blueprinty do kupienia</span><b>'+Math.floor(pq/pr)+'</b><span class="mu">po '+f(pr)+' peso</span></div></div>';
  S.recipes.forEach(function(r,ri){
   if(r.t=='p')return;any=true;
@@ -252,13 +239,13 @@ function sum(){
   var needs=ok?rawNeeds(r.n):[],mn=Infinity;
   needs.forEach(function(o){o.have=have(o.n);o.can=Math.floor(o.have/o.c);if(o.can<mn)mn=o.can});
   var mini=needs.map(function(o){return '<span'+(o.can==mn?' class="lim-i"':'')+'>'+esc(o.n)+': <b>'+f(o.have)+'</b> / '+f(o.c)+'</span>'}).join('');
-  h+='<div class="card w '+(mx>0?'go':'no')+'"><div class="hd"><div><b>'+esc(r.n)+'</b><span class="pill '+(mx>0?'go':'no')+'">'+(mx>0?'Można robić':'Brak surowców')+'</span><div class="mu">Zrobisz teraz</div><div class="big '+(mx>0?'ok':'bad')+'">'+f(mx)+'<small>szt.</small></div>'+
+  h+='<div class="card w '+(mx>0?'go':'no')+'"><div class="hd"><div><b>'+esc(r.n)+'</b><span class="pill '+(mx>0?'go':'no')+'">'+(mx>0?'Można robić':'Brak surowców')+'</span><div class="mu">Zrobisz z surowców</div><div class="big '+(mx>0?'ok':'bad')+'">'+f(mx)+'<small>szt.</small></div>'+
    (lim?'<div class="mu">'+(mx>0?'Ogranicza: ':'Brakuje: ')+lim+'</div>':'')+'</div>'+
    '<div class="want"><div class="mu">Chcę zrobić</div><div class="step"><button class="s" onclick="bump('+ri+',-1)">−</button><input type="number" min="0" id="w'+ri+'" value="'+(r.w||0)+'" oninput="want('+ri+',this.value)"><button class="s" onclick="bump('+ri+',1)">+</button></div></div></div>'+
    (mini?'<div class="mini-ing">'+mini+'</div>':'')+
    '<div id="b'+ri+'" class="plan"></div></div>'});
- if(!any)h='<div class="card mu">Brak receptur broni. Dodaj je w zakładce „Ekipa i receptury”.</div>';
- document.getElementById('v0').innerHTML='<div class="top2">'+strip+'</div><div id="tot"></div>'+h+(any?'<div class="note mu">Liczone na żywo ze wspólnego magazynu. Przy składnikach: masz / potrzeba na 1 szt.</div>':'');
+ if(!any)h='<div class="card mu">Brak receptur broni. Dodaj je w zakładce „Magazyn i Ekipa”.</div>';
+ document.getElementById('v0').innerHTML='<div class="top2">'+strip+'</div><div id="tot"></div>'+h+(any?'<div class="note mu">Liczone bezpośrednio z surowców i peso. Przy składnikach podano pełną wartość: masz / potrzeba na 1 szt.</div>':'');
  S.recipes.forEach(function(r,ri){if(r.t!='p')want(ri,r.w||0,1)})}
 function bump(ri,d){var el=document.getElementById('w'+ri);el.value=Math.max(0,(+el.value||0)+d);want(ri,el.value)}
 function want(ri,v,ns){
@@ -271,9 +258,8 @@ function want(ri,v,ns){
 function total(){var el=document.getElementById('tot');if(!el)return;
  var p=planData();
  if(!p.n){el.innerHTML='';return}
- el.innerHTML='<div class="card"><b>Razem dla wszystkich planowanych broni</b><div class="mu">Wspólne surowce i wspólne peso, nic nie liczy się podwójnie.</div><div class="plan2">'+planHtml(p.pt,p.rq,true)+'</div></div>'}
+ el.innerHTML='<div class="card"><b>Razem dla wszystkich planowanych broni</b><div class="mu">Wspólne surowce, nic nie liczy się podwójnie.</div><div class="plan2">'+planHtml(p.pt,p.rq,true)+'</div></div>'}
 
-/* ZAKŁADKA 1: TYLKO MAGAZYN (RZECZY) */
 var fltMode='all';
 function setFlt(m){fltMode=m;document.querySelectorAll('.fbtn').forEach(function(b){b.classList.toggle('on',b.getAttribute('data-f')===m)});applyFlt()}
 function applyFlt(){
@@ -287,44 +273,40 @@ function applyFlt(){
   e.style.display=(matchTxt&&matchMode)?'':'none'})}
 
 function stockHtml(){
- var cats=[[],[]],names=['Waluta','Surowce'];
- S.mats.forEach(function(m,i){if(!isPart(m.n))cats[catOf(m.n)].push(i)});
- var h='<div class="bar"><input type="search" id="srch" placeholder="Szukaj rzeczy w magazynie…" oninput="applyFlt()"><div class="fbar"><button class="fbtn '+(fltMode==='all'?'on':'')+'" data-f="all" onclick="setFlt(\'all\')">Wszystkie</button><button class="fbtn '+(fltMode==='pos'?'on':'')+'" data-f="pos" onclick="setFlt(\'pos\')">Mam &gt; 0</button><button class="fbtn '+(fltMode==='miss'?'on':'')+'" data-f="miss" onclick="setFlt(\'miss\')">Brakuje do planu</button></div></div>';
- cats.forEach(function(ix,c){if(!ix.length)return;
-  h+='<h3>'+names[c]+(c==0&&price()?'<span class="mu">1 blueprint = '+f(price())+' peso</span>':'')+'</h3><div class="card list">';
-  ix.forEach(function(i){var m=S.mats[i],st=c==0?10000:1,k=fk(m.n);
-   h+='<div class="row it" id="row-'+esc(k)+'" data-n="'+esc(m.n)+'" data-q="'+(+m.q||0)+'" title="'+esc(m.n)+': '+f(+m.q||0)+'"><input type="text" class="nm" value="'+esc(m.n)+'" title="'+esc(m.n)+'"'+(SY.ref?' readonly':'')+' onchange="renByKey(\''+esc(key(m.n))+'\',this.value);save();renderStock();dl()"><div class="step"><button class="s" onclick="adj('+i+',-'+st+')">−</button><input type="number" min="0" id="q'+i+'" data-fk="'+esc(k)+'" value="'+m.q+'" title="Wartość: '+f(+m.q||0)+'" oninput="qset('+i+',this.value,false)" onchange="qset('+i+',this.value,true)"><button class="s" onclick="adj('+i+','+st+')">+</button></div><button class="x" title="Usuń" onclick="delMat('+i+')">×</button></div>'});
-  h+='</div>'});
- if(!S.mats.length)h+='<div class="card mu">Magazyn jest pusty.</div>';
- h+='<div class="card io"><div class="row"><input type="text" id="nm" placeholder="Dodaj nową rzecz do magazynu"><button class="s p" onclick="addMat(document.getElementById(\'nm\').value)">Dodaj</button></div>'+
+ var ix=[];
+ S.mats.forEach(function(m,i){if(!isHiddenInStock(m.n))ix.push(i)});
+ var h='<div class="bar"><input type="search" id="srch" placeholder="Szukaj surowca we wspólnym magazynie…" oninput="applyFlt()"><div class="fbar"><button class="fbtn '+(fltMode==='all'?'on':'')+'" data-f="all" onclick="setFlt(\'all\')">Wszystkie</button><button class="fbtn '+(fltMode==='pos'?'on':'')+'" data-f="pos" onclick="setFlt(\'pos\')">Mam &gt; 0</button><button class="fbtn '+(fltMode==='miss'?'on':'')+'" data-f="miss" onclick="setFlt(\'miss\')">Brakuje do planu</button></div></div>';
+ if(ix.length){
+  h+='<div class="card list">';
+  ix.forEach(function(i){var m=S.mats[i],k=fk(m.n);
+   h+='<div class="row it" id="row-'+esc(k)+'" data-n="'+esc(m.n)+'" data-q="'+(+m.q||0)+'" title="'+esc(m.n)+': '+f(+m.q||0)+'"><input type="text" class="nm" value="'+esc(m.n)+'" title="'+esc(m.n)+'"'+(SY.ref?' readonly':'')+' onchange="renByKey(\''+esc(key(m.n))+'\',this.value);save();renderHub();dl()"><div class="step"><button class="s" onclick="adj('+i+',-1)">−</button><input type="number" min="0" id="q'+i+'" data-fk="'+esc(k)+'" value="'+m.q+'" title="Wartość: '+f(+m.q||0)+'" oninput="qset('+i+',this.value,false)" onchange="qset('+i+',this.value,true)"><button class="s" onclick="adj('+i+',1)">+</button></div><button class="x" title="Usuń" onclick="delMat('+i+')">×</button></div>'});
+  h+='</div>';
+ }else{
+  h+='<div class="card mu">Magazyn surowców jest pusty.</div>';
+ }
+ h+='<div class="card io"><div class="row"><input type="text" id="nm" placeholder="Nowy surowiec we wspólnym magazynie"><button class="s p" onclick="addMat(document.getElementById(\'nm\').value)">Dodaj</button></div>'+
   '<div class="mu" style="margin-top:10px">Szybki import / eksport (format: <code>Nazwa: ilość</code>)</div><textarea id="io" placeholder="Żelazo: 20&#10;Stal: 5"></textarea><div class="row"><button class="s" onclick="exp()">Skopiuj stan</button><button class="s" onclick="imp()">Wczytaj z pola</button></div><div class="mu" id="iomsg"></div></div>';
  return h}
 
-function renderStock(){
- document.getElementById('v1').innerHTML='<h2>Magazyn</h2>'+stockHtml();
- applyFlt();
-}
-
 function renByKey(k,nw){var m=S.mats.find(function(x){return key(x.n)===k});if(m)ren(m.n,nw)}
-function exp(){var t=S.mats.map(function(m){return m.n+': '+(+m.q||0)}).join('\n'),el=document.getElementById('io'),ms=document.getElementById('iomsg');
+function exp(){var list=S.mats.filter(function(m){return !isHiddenInStock(m.n)}),t=list.map(function(m){return m.n+': '+(+m.q||0)}).join('\n'),el=document.getElementById('io'),ms=document.getElementById('iomsg');
  el.value=t;el.select();
- if(navigator.clipboard&&navigator.clipboard.writeText)navigator.clipboard.writeText(t).then(function(){ms.textContent='Skopiowano do schowka ('+S.mats.length+' pozycji).'},function(){ms.textContent='Zaznaczono tekst (Ctrl+C).'});
+ if(navigator.clipboard&&navigator.clipboard.writeText)navigator.clipboard.writeText(t).then(function(){ms.textContent='Skopiowano do schowka ('+list.length+' pozycji).'},function(){ms.textContent='Zaznaczono tekst (Ctrl+C).'});
  else ms.textContent='Zaznaczono tekst (Ctrl+C).'}
 function imp(){var el=document.getElementById('io'),n=0;
  el.value.split(/\r?\n/).forEach(function(l){var m=l.match(/^\s*(.+?)\s*[:=]\s*(\d+)\s*$/);if(!m)return;
   ensure(m[1]);S.mats.forEach(function(x){if(key(x.n)==key(m[1]))x.q=+m[2]});n++});
  if(!n){document.getElementById('iomsg').textContent='Nie rozpoznano linii. Format: Nazwa: ilość';return}
- save();syncAll();renderStock();document.getElementById('iomsg').textContent='Wczytano '+n+' pozycji.'}
+ save();syncAll();renderHub();document.getElementById('iomsg').textContent='Wczytano '+n+' pozycji.'}
 
-/* ZAKŁADKA 2: EKIPA, HISTORIA I EDYCJA RECEPTUR */
 function loadDef(){if(!confirm('Wczytać receptury z gry? Obecne receptury zostaną zastąpione, ilości w magazynie zostają.'))return;
- S.recipes=JSON.parse(JSON.stringify(SAMPLE.recipes));SAMPLE.mats.forEach(function(m){ensure(m.n)});save();renderCrewAndRecipes();dl()}
+ S.recipes=JSON.parse(JSON.stringify(SAMPLE.recipes));SAMPLE.mats.forEach(function(m){ensure(m.n)});save();renderHub();dl()}
 function card(r,ri){
- var h='<div class="card"><div class="row"><input type="text" value="'+esc(r.n)+'" placeholder="Nazwa" onchange="rn('+ri+',this.value)"><button class="x" onclick="if(confirm(\'Usunąć recepturę?\')){S.recipes.splice('+ri+',1);save();renderCrewAndRecipes();dl()}">×</button></div>';
+ var h='<div class="card"><div class="row"><input type="text" value="'+esc(r.n)+'" placeholder="Nazwa" onchange="rn('+ri+',this.value)"><button class="x" onclick="if(confirm(\'Usunąć recepturę?\')){S.recipes.splice('+ri+',1);save();renderHub();dl()}">×</button></div>';
  r.i.forEach(function(g,gi){
-  h+='<div class="row"><input type="text" list="dl" value="'+esc(g.n)+'" placeholder="Surowiec lub część" onchange="S.recipes['+ri+'].i['+gi+'].n=this.value;ensure(this.value);save();renderCrewAndRecipes();dl()"><input type="number" min="0" value="'+g.q+'" oninput="S.recipes['+ri+'].i['+gi+'].q=+this.value||0;save()"><button class="x" onclick="S.recipes['+ri+'].i.splice('+gi+',1);save();renderCrewAndRecipes();dl()">×</button></div>'});
- return h+'<button class="s" onclick="S.recipes['+ri+'].i.push({n:\'\',q:1});save();renderCrewAndRecipes();dl()">+ składnik</button></div>'}
-function rn(ri,v){var r=S.recipes[ri];if(!v.trim())return renderCrewAndRecipes();if(r.t=='p')ren(r.n,v);else r.n=v;save();renderCrewAndRecipes();dl()}
+  h+='<div class="row"><input type="text" list="dl" value="'+esc(g.n)+'" placeholder="Surowiec lub część" onchange="S.recipes['+ri+'].i['+gi+'].n=this.value;ensure(this.value);save();renderHub();dl()"><input type="number" min="0" value="'+g.q+'" oninput="S.recipes['+ri+'].i['+gi+'].q=+this.value||0;save()"><button class="x" onclick="S.recipes['+ri+'].i.splice('+gi+',1);save();renderHub();dl()">×</button></div>'});
+ return h+'<button class="s" onclick="S.recipes['+ri+'].i.push({n:\'\',q:1});save();renderHub();dl()">+ składnik</button></div>'}
+function rn(ri,v){var r=S.recipes[ri];if(!v.trim())return renderHub();if(r.t=='p')ren(r.n,v);else r.n=v;save();renderHub();dl()}
 function recipesHtml(){
  var shown={},h='<div class="rec-wrap">';
  function sub(r,d){var o='';
@@ -338,10 +320,10 @@ function recipesHtml(){
  var rest='';
  S.recipes.forEach(function(r,ri){if(r.t=='p'&&!shown[key(r.n)])rest+=card(r,ri)});
  if(rest)h+='<h3>Pozostałe części</h3>'+rest;
- h+='<div class="row" style="margin-top:16px"><button class="s p" onclick="S.recipes.push({n:\'Nowa broń\',t:\'w\',w:0,i:[]});save();renderCrewAndRecipes();dl()">+ nowa broń</button> '+
-  '<button class="s p" onclick="S.recipes.push({n:\'Nowa część\',t:\'p\',i:[]});save();renderCrewAndRecipes();dl()">+ nowa część</button> '+
+ h+='<div class="row" style="margin-top:16px"><button class="s p" onclick="S.recipes.push({n:\'Nowa broń\',t:\'w\',w:0,i:[]});save();renderHub();dl()">+ nowa broń</button> '+
+  '<button class="s p" onclick="S.recipes.push({n:\'Nowa część\',t:\'p\',i:[]});save();renderHub();dl()">+ nowa część</button> '+
   '<button class="s" onclick="loadDef()">Domyślne receptury</button> '+
-  '<button class="s" onclick="if(confirm(\'Usunąć wszystko, także magazyn?\')){S={v:SV,mats:[],recipes:[]};save();renderCrewAndRecipes();dl()}">Wyczyść</button></div></div>';
+  '<button class="s" onclick="if(confirm(\'Usunąć wszystko, także magazyn?\')){S={v:SV,mats:[],recipes:[]};save();renderHub();dl()}">Wyczyść</button></div></div>';
  return h}
 
 var SY={db:null,ref:null,lq:null,nick:'',last:{},pend:{},tm:{},log:[],conn:false,seeded:false};
@@ -398,7 +380,7 @@ function onStock(snap){
 
 function onLog(snap){var v=snap.val()||{};
  SY.log=Object.keys(v).map(function(k){return v[k]}).sort(function(a,b){return (b.t||0)-(a.t||0)}).slice(0,25);
- var e=document.getElementById('logl');if(e&&cur===2)e.innerHTML=logHtml()}
+ var e=document.getElementById('logl');if(e&&cur===1)e.innerHTML=logHtml()}
 
 function refresh(listChanged){
  var a=document.activeElement,id=a&&a.id,pos=null;
@@ -407,9 +389,10 @@ function refresh(listChanged){
   sum();
  }else if(cur===1){
   var renderedCount=document.querySelectorAll('#v1 .row.it').length;
-  if(listChanged||renderedCount!==S.mats.length){
+  var expectedCount=S.mats.filter(function(m){return !isHiddenInStock(m.n)}).length;
+  if(listChanged||renderedCount!==expectedCount){
    var srchVal=(document.getElementById('srch')||{}).value||'';
-   renderStock();
+   renderHub();
    var s2=document.getElementById('srch');
    if(s2&&srchVal){s2.value=srchVal;applyFlt()}
   }else{
@@ -504,9 +487,9 @@ function adj(i,d){
  });
 }
 
-function delMat(i){var m=S.mats[i];if(SY.ref){var k=fk(m.n);SY.ref.child('stock/'+k).remove();delete SY.last[k]}S.mats.splice(i,1);save();renderStock()}
+function delMat(i){var m=S.mats[i];if(SY.ref){var k=fk(m.n);SY.ref.child('stock/'+k).remove();delete SY.last[k]}S.mats.splice(i,1);save();renderHub()}
 function addMat(n){n=String(n).trim();if(!n||isPart(n))return;ensure(n);save();
- if(SY.ref){var k=fk(n);if(SY.last[k]==null){SY.last[k]=0;SY.ref.child('stock/'+k).set({n:n,q:0})}}renderStock()}
+ if(SY.ref){var k=fk(n);if(SY.last[k]==null){SY.last[k]=0;SY.ref.child('stock/'+k).set({n:n,q:0})}}renderHub()}
 function syncAll(){if(!SY.ref)return;var up={},c=0;
  S.mats.forEach(function(m){if(isPart(m.n))return;var k=fk(m.n),q=+m.q||0;if((SY.last[k]||0)!==q){up[k]={n:m.n,q:q};logc(m.n,SY.last[k]||0,q);SY.last[k]=q;c++}});
  if(c)SY.ref.child('stock').update(up)}
@@ -521,16 +504,17 @@ function logHtml(){return SY.log.length?SY.log.map(function(e){return '<li><span
 
 function crewHtml(){
  if(!window.firebase||!FBCFG.databaseURL)return '<div class="card"><b>Wspólny magazyn</b><div class="mu">Brak konfiguracji bazy danych.</div></div>';
- return '<div class="card"><b>Wspólny magazyn ekipy</b><div class="mu">Każdy, kto wejdzie na tę stronę, widzi i zmienia dokładnie ten sam magazyn na żywo.</div>'+
+ return '<div class="card" style="max-width:780px"><b>Wspólny magazyn ekipy</b><div class="mu">Każdy, kto wejdzie na tę stronę, widzi i zmienia dokładnie ten sam magazyn na żywo.</div>'+
   '<div class="row"><input type="text" id="nk" placeholder="Twój nick w ekipie" value="'+esc(SY.nick)+'"><button class="s p" onclick="saveNick()">Zapisz nick</button></div>'+
   '<div class="mu" id="cmsg">'+statusText()+'</div></div>'+
-  '<div class="card"><b>Ostatnie zmiany w magazynie</b><ul class="log" id="logl">'+logHtml()+'</ul></div>'}
+  '<div class="card" style="max-width:780px"><b>Ostatnie zmiany w magazynie</b><ul class="log" id="logl">'+logHtml()+'</ul></div>'}
 
-function renderCrewAndRecipes(){
- document.getElementById('v2').innerHTML=
-  '<h2>Ekipa i historia</h2>'+crewHtml()+
+function renderHub(){
+ document.getElementById('v1').innerHTML=
+  '<h2>Magazyn surowców</h2>'+stockHtml()+
+  '<h2 id="crew-sec">Ekipa i historia</h2>'+crewHtml()+
   '<h2>Receptury</h2>'+recipesHtml();
-}
+ applyFlt()}
 
 initTheme();initSync();tab(0);
 </script>
