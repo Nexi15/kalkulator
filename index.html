@@ -56,11 +56,11 @@ h3 .mu{font:500 13px/1 var(--body)}
 .ok{color:var(--ok)}.bad{color:var(--bad)}
 .plan:not(:empty){background:rgba(251,191,36,.08);border-radius:14px;padding:12px 14px;margin-top:14px;font-size:14.5px}
 .plan2{margin-top:8px;font-size:14.5px}
-.mini-ing{margin-top:12px;font-size:13px;color:var(--mu);display:flex;flex-wrap:wrap;gap:5px 10px}
-.mini-ing span{background:var(--field);padding:2px 8px;border-radius:8px}
+.mini-ing{margin-top:12px;font-size:13px;color:var(--mu);display:flex;flex-wrap:wrap;gap:6px 8px}
+.mini-ing span{background:var(--field);padding:4px 9px;border-radius:8px;line-height:1.35}
 .mini-ing span.lim-i{color:var(--hi);font-weight:600}
 input{font:inherit;color:var(--tx);background:var(--field);border:1px solid var(--bd);border-radius:12px;padding:10px 12px;min-width:0}
-input[type=number]{width:92px;text-align:right;font-variant-numeric:tabular-nums}
+input[type=number]{width:104px;text-align:right;font-variant-numeric:tabular-nums}
 button.s{font:600 14px/1.2 var(--body);padding:10px 16px;border-radius:12px;border:1px solid var(--bd);background:var(--card);color:var(--tx);cursor:pointer;transition:background .15s}
 button.s:hover{background:var(--hov)}
 button.s.p{background:var(--ac);color:var(--acx);border-color:var(--ac)}
@@ -73,14 +73,16 @@ button.x:hover{background:var(--hov);color:var(--bad)}
 .fbtn{padding:6px 12px;border-radius:999px;border:1px solid var(--bd);background:var(--card);color:var(--mu);font:600 12.5px/1.2 var(--body);cursor:pointer}
 .fbtn:hover{color:var(--tx)}
 .fbtn.on{background:var(--card2);color:var(--hi);border-color:var(--ac)}
-.step{display:inline-flex;align-items:center;gap:6px}
-.step input{width:76px;text-align:center}
-.step button.s{padding:8px 13px;font-size:17px;line-height:1}
+.step{display:inline-flex;align-items:center;gap:6px;flex-shrink:0}
+.step input{width:102px;min-width:88px;text-align:right;padding:9px 10px;font-variant-numeric:tabular-nums}
+.step button.s{padding:8px 12px;font-size:17px;line-height:1}
 .note{padding:4px 4px 0;font-size:13px}
 .bar input{width:100%;box-sizing:border-box;padding:13px 18px;border-radius:999px}
-#v1 .card.list{display:grid;grid-template-columns:repeat(auto-fill,minmax(340px,1fr));column-gap:28px;padding:10px 20px}
+#v1 .card.list{display:grid;grid-template-columns:repeat(auto-fill,minmax(370px,1fr));gap:10px 28px;padding:14px 20px}
 #v1 .card.io,#v1 .rec-wrap{max-width:780px}
-.it .nm{background:transparent;border-color:transparent;padding-left:6px}
+.it{justify-content:space-between;padding:4px 0;border-bottom:1px solid var(--bd2)}
+.it:last-child{border-bottom:0}
+.it .nm{flex:1 1 180px;min-width:170px;background:transparent;border-color:transparent;padding:8px 6px;font-weight:500}
 .it .nm:hover,.it .nm:focus{border-color:var(--bd);background:var(--field)}
 textarea{width:100%;box-sizing:border-box;min-height:140px;margin:10px 0;font:inherit;color:var(--tx);background:var(--field);border:1px solid var(--bd);border-radius:14px;padding:12px 14px;resize:vertical}
 ul.log{list-style:none;margin:0;padding:0}
@@ -88,7 +90,7 @@ ul.log li{display:flex;justify-content:space-between;gap:14px;padding:10px 0;bor
 ul.log li:last-child{border-bottom:0}
 .flash{animation:fl .7s ease}
 @keyframes fl{0%{background:rgba(52,211,153,.28)}100%{background:transparent}}
-@media (max-width:640px){h1{order:1}.hdr-act{order:2}nav{order:3;flex-basis:100%;overflow-x:auto}nav button{flex:1;white-space:nowrap}.big{font-size:50px}.hd{flex-wrap:wrap}.hd>div:last-child{text-align:left}#v0{grid-template-columns:1fr}}
+@media (max-width:640px){h1{order:1}.hdr-act{order:2}nav{order:3;flex-basis:100%;overflow-x:auto}nav button{flex:1;white-space:nowrap}.big{font-size:50px}.hd{flex-wrap:wrap}.hd>div:last-child{text-align:left}#v0,#v1 .card.list{grid-template-columns:1fr}.step input{width:96px}}
 </style>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-database-compat.js"></script>
@@ -236,14 +238,14 @@ function sum(){
   if(ok){var rq={};resolve(r.n,mx+1,stockMap(),rq,{},0);lim=Object.values(rq).map(function(o){return esc(o.n)}).join(', ')}
   var needs=ok?rawNeeds(r.n):[],mn=Infinity;
   needs.forEach(function(o){o.have=have(o.n);o.can=Math.floor(o.have/o.c);if(o.can<mn)mn=o.can});
-  var mini=needs.map(function(o){return '<span'+(o.can==mn?' class="lim-i"':'')+'>'+esc(o.n)+': '+f(o.have)+'/'+f(o.c)+'</span>'}).join('');
+  var mini=needs.map(function(o){return '<span'+(o.can==mn?' class="lim-i"':'')+'>'+esc(o.n)+': <b>'+f(o.have)+'</b> / '+f(o.c)+'</span>'}).join('');
   h+='<div class="card w '+(mx>0?'go':'no')+'"><div class="hd"><div><b>'+esc(r.n)+'</b><span class="pill '+(mx>0?'go':'no')+'">'+(mx>0?'Można robić':'Brak surowców')+'</span><div class="mu">Zrobisz z surowców</div><div class="big '+(mx>0?'ok':'bad')+'">'+f(mx)+'<small>szt.</small></div>'+
    (lim?'<div class="mu">'+(mx>0?'Ogranicza: ':'Brakuje: ')+lim+'</div>':'')+'</div>'+
    '<div class="want"><div class="mu">Chcę zrobić</div><div class="step"><button class="s" onclick="bump('+ri+',-1)">−</button><input type="number" min="0" id="w'+ri+'" value="'+(r.w||0)+'" oninput="want('+ri+',this.value)"><button class="s" onclick="bump('+ri+',1)">+</button></div></div></div>'+
    (mini?'<div class="mini-ing">'+mini+'</div>':'')+
    '<div id="b'+ri+'" class="plan"></div></div>'});
  if(!any)h='<div class="card mu">Brak receptur broni. Dodaj je w zakładce „Magazyn i Ekipa”.</div>';
- document.getElementById('v0').innerHTML='<div class="top2">'+strip+'</div><div id="tot"></div>'+h+(any?'<div class="note mu">Liczone bezpośrednio z surowców i peso w magazynie (części pośrednie przeliczane są automatycznie na surowce). Przy składnikach podano: masz / potrzeba na 1 szt.</div>':'');
+ document.getElementById('v0').innerHTML='<div class="top2">'+strip+'</div><div id="tot"></div>'+h+(any?'<div class="note mu">Liczone bezpośrednio z surowców i peso w magazynie (części pośrednie przeliczane są automatycznie na surowce). Przy składnikach podano pełną wartość: masz / potrzeba na 1 szt.</div>':'');
  S.recipes.forEach(function(r,ri){if(r.t!='p')want(ri,r.w||0,1)})}
 function bump(ri,d){var el=document.getElementById('w'+ri);el.value=Math.max(0,(+el.value||0)+d);want(ri,el.value)}
 function want(ri,v,ns){
@@ -277,7 +279,7 @@ function stockHtml(){
  cats.forEach(function(ix,c){if(!ix.length)return;
   h+='<h3>'+names[c]+(c==0&&price()?'<span class="mu">1 blueprint = '+f(price())+' peso</span>':'')+'</h3><div class="card list">';
   ix.forEach(function(i){var m=S.mats[i],st=c==0?10000:1;
-   h+='<div class="row it" id="row-'+esc(fk(m.n))+'" data-n="'+esc(m.n)+'" data-q="'+(+m.q||0)+'"><input type="text" class="nm" value="'+esc(m.n)+'"'+(SY.ref?' readonly':'')+' onchange="renByKey(\''+esc(key(m.n))+'\',this.value);save();renderHub();dl()"><div class="step"><button class="s" onclick="adj('+i+',-'+st+')">−</button><input type="number" min="0" id="q'+i+'" value="'+m.q+'" oninput="qset('+i+',this.value,false)" onchange="qset('+i+',this.value,true)"><button class="s" onclick="adj('+i+','+st+')">+</button></div><button class="x" title="Usuń" onclick="delMat('+i+')">×</button></div>'});
+   h+='<div class="row it" id="row-'+esc(fk(m.n))+'" data-n="'+esc(m.n)+'" data-q="'+(+m.q||0)+'" title="'+esc(m.n)+': '+f(+m.q||0)+'"><input type="text" class="nm" value="'+esc(m.n)+'" title="'+esc(m.n)+'"'+(SY.ref?' readonly':'')+' onchange="renByKey(\''+esc(key(m.n))+'\',this.value);save();renderHub();dl()"><div class="step"><button class="s" onclick="adj('+i+',-'+st+')">−</button><input type="number" min="0" id="q'+i+'" value="'+m.q+'" title="Wartość: '+f(+m.q||0)+'" oninput="qset('+i+',this.value,false)" onchange="qset('+i+',this.value,true)"><button class="s" onclick="adj('+i+','+st+')">+</button></div><button class="x" title="Usuń" onclick="delMat('+i+')">×</button></div>'});
   h+='</div>'});
  if(!S.mats.length)h+='<div class="card mu">Magazyn jest pusty.</div>';
  h+='<div class="card io"><div class="row"><input type="text" id="nm" placeholder="Nowy surowiec we wspólnym magazynie"><button class="s p" onclick="addMat(document.getElementById(\'nm\').value)">Dodaj</button></div>'+
@@ -396,8 +398,9 @@ function refresh(changedKeys,listChanged){
      var oldVal=+e.value||0;
      if(oldVal!==(+m.q||0)){
       e.value=m.q;
+      e.title='Wartość: '+f(+m.q||0);
       var row=document.getElementById('row-'+fk(m.n));
-      if(row){row.setAttribute('data-q',+m.q||0);row.classList.remove('flash');void row.offsetWidth;row.classList.add('flash')}
+      if(row){row.setAttribute('data-q',+m.q||0);row.title=m.n+': '+f(+m.q||0);row.classList.remove('flash');void row.offsetWidth;row.classList.add('flash')}
      }
     }
    });
@@ -420,10 +423,10 @@ function qset(i,rawVal,immediate){
  m.q=v;
  save();
  var row=document.getElementById('row-'+fk(m.n));
- if(row)row.setAttribute('data-q',v);
+ if(row){row.setAttribute('data-q',v);row.title=m.n+': '+f(v)}
  if(immediate){
   var el=document.getElementById('q'+i);
-  if(el)el.value=v;
+  if(el){el.value=v;el.title='Wartość: '+f(v)}
  }
  if(!SY.ref)return;
  var k=fk(m.n),nm=m.n;
@@ -452,8 +455,8 @@ function adj(i,d){
  var m=S.mats[i];
  if(!m)return;
  m.q=Math.max(0,(+m.q||0)+d);
- var el=document.getElementById('q'+i);if(el)el.value=m.q;
- var row=document.getElementById('row-'+fk(m.n));if(row)row.setAttribute('data-q',m.q);
+ var el=document.getElementById('q'+i);if(el){el.value=m.q;el.title='Wartość: '+f(m.q)}
+ var row=document.getElementById('row-'+fk(m.n));if(row){row.setAttribute('data-q',m.q);row.title=m.n+': '+f(m.q)}
  save();
  if(!SY.ref)return;
  var k=fk(m.n),nm=m.n;
@@ -470,7 +473,7 @@ function adj(i,d){
    var nq=snap.val().q;
    SY.last[k]=nq;
    m.q=nq;
-   var el2=document.getElementById('q'+i);if(el2)el2.value=nq;
+   var el2=document.getElementById('q'+i);if(el2){el2.value=nq;el2.title='Wartość: '+f(nq)}
    save();
    logc(nm,Math.max(0,nq-d),nq);
   }
