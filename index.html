@@ -8,11 +8,44 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Sora:wght@600;700;800&display=swap" rel="stylesheet">
 <style>
-:root{--bg:#0b0c10;--card:rgba(255,255,255,.045);--card2:rgba(255,255,255,.08);--field:rgba(255,255,255,.06);--tx:#f3f4f6;--mu:#9ca3af;--bd:rgba(255,255,255,.09);--bd2:rgba(255,255,255,.05);--ac:#fbbf24;--acx:#1c1400;--hi:#fbbf24;--ok:#34d399;--bad:#f87171;--hov:rgba(255,255,255,.07);--g1:rgba(251,191,36,.10);--g2:rgba(99,102,241,.13);--sh:0 1px 0 rgba(255,255,255,.04) inset,0 18px 40px -24px rgba(0,0,0,.9);
---disp:'Sora',system-ui,sans-serif;--body:'Inter',system-ui,-apple-system,'Segoe UI',sans-serif;
-color-scheme:dark;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
-@media (prefers-color-scheme:light){:root:not([data-theme="dark"]){--bg:#f3f4f7;--card:#fff;--card2:#eef0f4;--field:#f1f2f6;--tx:#111827;--mu:#6b7280;--bd:rgba(17,24,39,.10);--bd2:rgba(17,24,39,.06);--ac:#f59e0b;--acx:#1c1400;--hi:#b45309;--ok:#059669;--bad:#dc2626;--hov:rgba(17,24,39,.05);--g1:rgba(245,158,11,.14);--g2:rgba(99,102,241,.08);--sh:0 1px 2px rgba(17,24,39,.05),0 16px 36px -26px rgba(17,24,39,.35);color-scheme:light}}
-:root[data-theme="light"]{--bg:#f3f4f7;--card:#fff;--card2:#eef0f4;--field:#f1f2f6;--tx:#111827;--mu:#6b7280;--bd:rgba(17,24,39,.10);--bd2:rgba(17,24,39,.06);--ac:#f59e0b;--acx:#1c1400;--hi:#b45309;--ok:#059669;--bad:#dc2626;--hov:rgba(17,24,39,.05);--g1:rgba(245,158,11,.14);--g2:rgba(99,102,241,.08);--sh:0 1px 2px rgba(17,24,39,.05),0 16px 36px -26px rgba(17,24,39,.35);color-scheme:light}
+:root{
+ --bg:#0b0c10;--card:rgba(255,255,255,.045);--card2:rgba(255,255,255,.08);--field:rgba(255,255,255,.06);
+ --tx:#f3f4f6;--mu:#9ca3af;--bd:rgba(255,255,255,.09);--bd2:rgba(255,255,255,.05);
+ --ac:#fbbf24;--acx:#1c1400;--hi:#fbbf24;--ok:#34d399;--bad:#f87171;--hov:rgba(255,255,255,.07);
+ --g1:rgba(251,191,36,.11);--g2:rgba(99,102,241,.13);--plan-bg:rgba(251,191,36,.08);--plan-bd:rgba(251,191,36,.20);--go-bd:rgba(251,191,36,.38);
+ --sh:0 1px 0 rgba(255,255,255,.04) inset,0 18px 40px -24px rgba(0,0,0,.9);
+ --disp:'Sora',system-ui,sans-serif;--body:'Inter',system-ui,-apple-system,'Segoe UI',sans-serif;
+ color-scheme:dark;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)
+}
+:root[data-skin="cartel"]{
+ --bg:#0c0708;--card:rgba(255,235,238,.04);--card2:rgba(244,63,94,.14);--field:rgba(255,255,255,.055);
+ --tx:#f9f1f2;--mu:#b59aa0;--bd:rgba(244,63,94,.16);--bd2:rgba(255,255,255,.06);
+ --ac:#e11d48;--acx:#fff1f2;--hi:#fb7185;--ok:#34d399;--bad:#ff6b6b;--hov:rgba(244,63,94,.11);
+ --g1:rgba(225,29,72,.16);--g2:rgba(245,158,11,.10);--plan-bg:rgba(225,29,72,.10);--plan-bd:rgba(225,29,72,.28);--go-bd:rgba(251,113,133,.42);
+ color-scheme:dark
+}
+:root[data-skin="cyber"]{
+ --bg:#060813;--card:rgba(15,23,42,.68);--card2:rgba(34,211,238,.14);--field:rgba(15,23,42,.85);
+ --tx:#ecfeff;--mu:#8ba3b8;--bd:rgba(34,211,238,.18);--bd2:rgba(168,85,247,.12);
+ --ac:#22d3ee;--acx:#04161c;--hi:#67e8f9;--ok:#4ade80;--bad:#fb7185;--hov:rgba(34,211,238,.11);
+ --g1:rgba(34,211,238,.15);--g2:rgba(168,85,247,.16);--plan-bg:rgba(34,211,238,.09);--plan-bd:rgba(34,211,238,.26);--go-bd:rgba(34,211,238,.45);
+ color-scheme:dark
+}
+:root[data-skin="tactical"]{
+ --bg:#090c08;--card:rgba(210,220,195,.045);--card2:rgba(132,204,22,.14);--field:rgba(255,255,255,.055);
+ --tx:#eff3ea;--mu:#98a38c;--bd:rgba(132,204,22,.16);--bd2:rgba(255,255,255,.05);
+ --ac:#a3e635;--acx:#111a03;--hi:#bef264;--ok:#34d399;--bad:#f87171;--hov:rgba(132,204,22,.10);
+ --g1:rgba(132,204,22,.13);--g2:rgba(71,85,105,.18);--plan-bg:rgba(163,230,53,.09);--plan-bd:rgba(163,230,53,.24);--go-bd:rgba(163,230,53,.42);
+ color-scheme:dark
+}
+:root[data-skin="light"]{
+ --bg:#f3f4f7;--card:#fff;--card2:#eef0f4;--field:#f1f2f6;
+ --tx:#111827;--mu:#6b7280;--bd:rgba(17,24,39,.10);--bd2:rgba(17,24,39,.06);
+ --ac:#f59e0b;--acx:#1c1400;--hi:#b45309;--ok:#059669;--bad:#dc2626;--hov:rgba(17,24,39,.05);
+ --g1:rgba(245,158,11,.14);--g2:rgba(99,102,241,.08);--plan-bg:rgba(245,158,11,.09);--plan-bd:rgba(245,158,11,.24);--go-bd:rgba(245,158,11,.45);
+ --sh:0 1px 2px rgba(17,24,39,.05),0 16px 36px -26px rgba(17,24,39,.35);
+ color-scheme:light
+}
 html{scroll-padding-top:env(safe-area-inset-top,0px)}
 body{margin:0;min-height:100vh;color:var(--tx);font:15.5px/1.55 var(--body);background:radial-gradient(900px 480px at 8% -8%,var(--g1),transparent 62%),radial-gradient(800px 520px at 100% 0%,var(--g2),transparent 60%),var(--bg);background-attachment:fixed}
 .top{padding:20px 0 4px}
@@ -24,7 +57,16 @@ nav{order:2;display:flex;gap:3px;padding:4px;background:var(--card);border:1px s
 nav button{padding:9px 18px;border:0;border-radius:10px;background:transparent;color:var(--mu);font:600 14px/1 var(--body);cursor:pointer;transition:background .15s,color .15s}
 nav button:hover{color:var(--tx)}
 nav button.on{background:var(--ac);color:var(--acx)}
-.hdr-act{order:3;display:flex;align-items:center;gap:8px}
+.hdr-act{order:3;display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.skin-bar{display:inline-flex;align-items:center;gap:4px;padding:4px;background:var(--card);border:1px solid var(--bd);border-radius:999px}
+.sw{width:22px;height:22px;border-radius:999px;border:2px solid transparent;cursor:pointer;padding:0;position:relative;transition:transform .12s,border-color .12s}
+.sw:hover{transform:scale(1.08)}
+.sw.on{border-color:var(--tx);box-shadow:0 0 0 2px var(--bg) inset}
+.sw[data-s="gold"]{background:#fbbf24}
+.sw[data-s="cartel"]{background:#e11d48}
+.sw[data-s="cyber"]{background:#22d3ee}
+.sw[data-s="tactical"]{background:#a3e635}
+.sw[data-s="light"]{background:#f8fafc;border-color:rgba(148,163,184,.6)}
 .chip{display:inline-flex;align-items:center;padding:9px 14px;border:1px solid var(--bd);border-radius:999px;background:var(--card);color:var(--tx);font:500 13px/1 var(--body);cursor:pointer}
 .chip:hover{background:var(--hov)}
 .dot{width:8px;height:8px;border-radius:50%;background:var(--mu);display:inline-block;margin-right:9px;font-style:normal}
@@ -36,7 +78,7 @@ h3{font:700 16px/1.2 var(--disp);margin:24px 0 10px;display:flex;align-items:bas
 h3 .mu{font:500 13px/1 var(--body)}
 .card{background:var(--card);border:1px solid var(--bd);border-radius:20px;padding:20px;margin-bottom:14px;box-shadow:var(--sh);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px)}
 .card>b{font:700 17px/1.2 var(--disp);display:block;margin-bottom:4px}
-.card.go{border-color:rgba(251,191,36,.38)}
+.card.go{border-color:var(--go-bd)}
 .card.hint,#tot .card{border-color:var(--ac)}
 .card.bn{border-color:rgba(248,113,113,.45);background:linear-gradient(135deg,rgba(248,113,113,.09),var(--card))}
 .bn-head{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:baseline;gap:8px 14px;margin-bottom:6px}
@@ -59,7 +101,7 @@ h3 .mu{font:500 13px/1 var(--body)}
 .big.ok{color:var(--hi)}.big.bad{color:var(--bad)}
 .mu{color:var(--mu);font-size:14px}
 .ok{color:var(--ok)}.bad{color:var(--bad)}
-.plan:not(:empty){background:rgba(251,191,36,.08);border:1px solid rgba(251,191,36,.18);border-radius:14px;padding:12px 14px;margin-top:14px;font-size:14px}
+.plan:not(:empty){background:var(--plan-bg);border:1px solid var(--plan-bd);border-radius:14px;padding:12px 14px;margin-top:14px;font-size:14px}
 .plan2{margin-top:8px;font-size:14.5px}
 .take-box{margin-top:10px;padding-top:10px;border-top:1px dashed var(--bd)}
 .take-title{font-weight:700;font-size:13.5px;margin-bottom:6px;color:var(--hi)}
@@ -108,7 +150,16 @@ ul.log li:last-child{border-bottom:0}
 <body>
 <header class="top"><div class="tin"><h1>Kalkulator craftingu</h1>
 <nav><button id="t0" onclick="tab(0)">Kalkulator</button><button id="t1" onclick="tab(1)">Magazyn i Ekipa</button></nav>
-<div class="hdr-act"><button id="tbtn" class="chip" title="Zmień motyw" onclick="toggleTheme()">Motyw</button><button id="chip" class="chip" onclick="goCrew()"></button></div></div></header>
+<div class="hdr-act">
+ <div class="skin-bar" role="group" aria-label="Wybierz styl">
+  <button class="sw" data-s="gold" title="Złoto & Noc" onclick="setSkin('gold')"></button>
+  <button class="sw" data-s="cartel" title="Kartel / Mafia" onclick="setSkin('cartel')"></button>
+  <button class="sw" data-s="cyber" title="Neon / Cyber" onclick="setSkin('cyber')"></button>
+  <button class="sw" data-s="tactical" title="Tactical / Wojskowy" onclick="setSkin('tactical')"></button>
+  <button class="sw" data-s="light" title="Jasny dzień" onclick="setSkin('light')"></button>
+ </div>
+ <button id="chip" class="chip" onclick="goCrew()"></button>
+</div></div></header>
 <main>
 <section id="v0"></section>
 <section id="v1" hidden></section>
@@ -140,9 +191,15 @@ function build(){var rec=[],names={};
  return {v:SV,mats:mats,recipes:rec}}
 
 function ls(k,v){try{if(v===undefined)return localStorage.getItem(k)||'';if(v===null)localStorage.removeItem(k);else localStorage.setItem(k,v)}catch(e){}return ''}
-function initTheme(){var th=ls('crafttheme');if(th==='light'||th==='dark')document.documentElement.setAttribute('data-theme',th);updateThemeBtn()}
-function toggleTheme(){var curTh=document.documentElement.getAttribute('data-theme');if(!curTh)curTh=window.matchMedia&&window.matchMedia('(prefers-color-scheme:light)').matches?'light':'dark';var next=curTh==='dark'?'light':'dark';document.documentElement.setAttribute('data-theme',next);ls('crafttheme',next);updateThemeBtn()}
-function updateThemeBtn(){var b=document.getElementById('tbtn');if(!b)return;var curTh=document.documentElement.getAttribute('data-theme')||(window.matchMedia&&window.matchMedia('(prefers-color-scheme:light)').matches?'light':'dark');b.textContent=curTh==='dark'?'Jasny':'Ciemny'}
+var SKINS=['gold','cartel','cyber','tactical','light'];
+function setSkin(s){
+ if(SKINS.indexOf(s)===-1)s='gold';
+ if(s==='gold')document.documentElement.removeAttribute('data-skin');
+ else document.documentElement.setAttribute('data-skin',s);
+ ls('craftskin',s);
+ document.querySelectorAll('.sw').forEach(function(b){b.classList.toggle('on',b.getAttribute('data-s')===s)});
+}
+function initSkin(){setSkin(ls('craftskin')||'gold')}
 
 var S=load();
 function load(){try{var r=localStorage.getItem(K);if(r){var d=JSON.parse(r);if(d&&Array.isArray(d.mats)&&Array.isArray(d.recipes)&&!d.recipes.some(function(x){return x.n=='Karabin (przykład)'}))return sync(d)}}catch(e){}return JSON.parse(JSON.stringify(SAMPLE))}
@@ -174,7 +231,6 @@ function resolve(name,n,st,req,pt,d){
  if(n>0)add(req,name,n);
 }
 
-/* Pełne zapotrzebowanie na surowce/peso dla N sztuk (bez odejmowania z magazynu) */
 function totalRawAndParts(name,n){
  var raw={},pt={};
  function walk(nm,mult,d){
@@ -226,7 +282,6 @@ function f(n){return Number(n).toLocaleString('pl-PL')}
 function price(){var r=S.recipes.find(function(x){return x.b&&valid(x)});return r?(+r.i[0].q||0):0}
 function catOf(n){var k=key(n);if(k==key(PESO))return 0;return 1}
 
-/* Wąskie gardło: liczy dla każdego surowca z receptur broni, ile daje max sztuk i ile broni ogranicza */
 function findBottlenecks(){
  var weapons=S.recipes.filter(function(r){return r.t!='p'&&valid(r)});
  if(!weapons.length)return [];
@@ -614,7 +669,7 @@ function renderHub(){
   '<h2>Receptury</h2>'+recipesHtml();
  applyFlt()}
 
-initTheme();initSync();tab(0);
+initSkin();initSync();tab(0);
 </script>
 </body>
 </html>
